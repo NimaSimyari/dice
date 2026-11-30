@@ -4,6 +4,8 @@ import random
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from itertools import accumulate
+from math import comb, sqrt
+from statistics import NormalDist
 
 FACES = (1, 2, 3, 4, 5, 6)
 ROLL_COUNT = 10_000
@@ -46,3 +48,24 @@ def running_face_probabilities(rolls: Iterable[int]) -> dict[int, list[float]]:
         for face, series in probabilities.items():
             series.append(counts[face] / index)
     return probabilities
+
+
+def wilson_interval(count: int, trials: int) -> tuple[float, float]:
+    """Return a two-sided 95% Wilson score interval for a proportion."""
+    proportion = count / trials
+    z = NormalDist().inv_cdf(0.975)
+    adjustment = z**2 / trials
+    center = (proportion + adjustment / 2) / (1 + adjustment)
+    margin = z * sqrt((proportion * (1 - proportion) + adjustment / 4) / trials)
+    margin /= 1 + adjustment
+    return max(0.0, center - margin), min(1.0, center + margin)
+
+
+def fair_face_batch_distribution(batch_size: int) -> list[float]:
+    """Return the binomial probabilities for 0 through batch_size hits."""
+    return [
+        comb(batch_size, hits)
+        * FAIR_PROBABILITY**hits
+        * (1 - FAIR_PROBABILITY) ** (batch_size - hits)
+        for hits in range(batch_size + 1)
+    ]
