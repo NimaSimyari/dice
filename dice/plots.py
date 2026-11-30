@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from itertools import accumulate
 from pathlib import Path
+from statistics import mean
 
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
@@ -110,3 +111,13 @@ def plot_running_probabilities(directory: Path, rolls: Sequence[int]) -> None:
     axes.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     axes.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, ncol=4)
     _save(figure, directory, "05-running-probabilities.png")
+
+
+def plot_batch_means(directory: Path, batches: Sequence[Sequence[int]]) -> None:
+    size = len(batches[0])
+    figure, axes = _chart(f"Distribution of means across {len(batches)} batches", f"Mean of {size} rolls", "Number of batches")
+    axes.hist([mean(batch) for batch in batches], bins=14, color=OBSERVED, edgecolor="white", label="Observed")
+    axes.axvline(FAIR_MEAN, color=EXPECTED, linestyle="--", label="Fair-die mean (3.5)")
+    axes.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    axes.legend(loc="upper right", frameon=False)
+    _save(figure, directory, "06-batch-means.png")
