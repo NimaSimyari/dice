@@ -8,7 +8,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter, StrMethodFormatter
 
-from .simulation import FACES, FAIR_MEAN, FAIR_PROBABILITY, FaceSummary, running_means
+from .simulation import FACES, FAIR_MEAN, FAIR_PROBABILITY, FaceSummary, running_face_probabilities, running_means
 
 OBSERVED = "#126b7c"
 EXPECTED = "#994219"
@@ -92,3 +92,21 @@ def plot_running_mean(directory: Path, rolls: Sequence[int]) -> None:
     axes.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
     axes.legend(loc="upper right", frameon=False)
     _save(figure, directory, "04-running-mean.png")
+
+
+def plot_running_probabilities(directory: Path, rolls: Sequence[int]) -> None:
+    figure, axes = _chart(
+        "How face probabilities change with more rolls", "Roll number (log scale)", "Running probability",
+    )
+    first_roll = 100
+    roll_numbers = range(first_roll, len(rolls) + 1)
+    probabilities = running_face_probabilities(rolls)
+    for (face, series), color in zip(probabilities.items(), FACE_COLORS):
+        axes.plot(roll_numbers, series[first_roll - 1 :], color=color, linewidth=1.2, label=f"Face {face}")
+    axes.axhline(FAIR_PROBABILITY, color=INK, linestyle="--", label="Fair die (1/6)")
+    axes.set_xscale("log")
+    axes.set_xlim(first_roll, len(rolls))
+    axes.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    axes.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    axes.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, ncol=4)
+    _save(figure, directory, "05-running-probabilities.png")
