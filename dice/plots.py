@@ -9,7 +9,7 @@ from statistics import mean
 
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.ticker import MaxNLocator, PercentFormatter, StrMethodFormatter
+from matplotlib.ticker import MaxNLocator, MultipleLocator, PercentFormatter, StrMethodFormatter
 
 from .simulation import (
     FACES,
@@ -54,7 +54,7 @@ def plot_counts(directory: Path, faces: Sequence[FaceSummary]) -> None:
     expected_count = faces[0].expected_count
     bars = axes.bar(FACES, counts, width=0.58, color=OBSERVED, label="Observed")
     axes.axhline(expected_count, color=EXPECTED, linestyle="--", label="Fair-die expectation")
-    axes.bar_label(bars, fmt="{:,.0f}", padding=5, color=INK)
+    axes.bar_label(bars, fmt="{:,.0f}", padding=-15, color="white")
     axes.set_xticks(FACES)
     axes.set_ylim(0, max(*counts, expected_count) * 1.24)
     axes.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
@@ -162,6 +162,7 @@ def plot_face_batch_distributions(directory: Path, batches: Sequence[Sequence[in
         axes.set_xlim(hits.start - 0.6, hits.stop - 0.4)
         axes.set_ylim(0, y_max)
         axes.xaxis.set_major_locator(MaxNLocator(nbins=8, integer=True))
+        axes.yaxis.set_major_locator(MultipleLocator(0.05))
         axes.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
         axes.legend(loc="upper right", frameon=False, ncol=2)
         _save(figure, directory, f"{face + 6:02d}-face-{face}-batch-distribution.png")
