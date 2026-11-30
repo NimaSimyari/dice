@@ -3,6 +3,7 @@
 import random
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from itertools import accumulate
 from math import comb, sqrt
 from statistics import NormalDist
@@ -13,6 +14,16 @@ BATCH_SIZE = 100
 DEFAULT_SEED = 42
 FAIR_PROBABILITY = 1 / len(FACES)
 FAIR_MEAN = sum(FACES) / len(FACES)
+
+
+@dataclass(frozen=True)
+class FaceSummary:
+    face: int
+    count: int
+    probability: float
+    expected_count: float
+    interval_low: float
+    interval_high: float
 
 
 def roll_die(roll_count: int = ROLL_COUNT, seed: int = DEFAULT_SEED) -> list[int]:
@@ -59,6 +70,18 @@ def wilson_interval(count: int, trials: int) -> tuple[float, float]:
     margin = z * sqrt((proportion * (1 - proportion) + adjustment / 4) / trials)
     margin /= 1 + adjustment
     return max(0.0, center - margin), min(1.0, center + margin)
+
+
+def summarize_faces(rolls: Sequence[int]) -> list[FaceSummary]:
+    """Compare observed counts and proportions with the fair-die model."""
+    trials = len(rolls)
+    if not trials:
+        raise ValueError("At least one roll is required to summarize the faces.")
+    expected_count = trials * FAIR_PROBABILITY
+    return [
+        FaceSummary(face, count, count / trials, expected_count, *wilson_interval(count, trials))
+        for face, count in count_faces(rolls).items()
+    ]
 
 
 def fair_face_batch_distribution(batch_size: int) -> list[float]:
