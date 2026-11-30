@@ -8,7 +8,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter, StrMethodFormatter
 
-from .simulation import FACES, FAIR_PROBABILITY, FaceSummary
+from .simulation import FACES, FAIR_MEAN, FAIR_PROBABILITY, FaceSummary, running_means
 
 OBSERVED = "#126b7c"
 EXPECTED = "#994219"
@@ -81,3 +81,14 @@ def plot_cumulative_distribution(directory: Path, faces: Sequence[FaceSummary]) 
     axes.yaxis.set_major_formatter(PercentFormatter(1))
     axes.legend(loc="upper left", frameon=False)
     _save(figure, directory, "03-cumulative-distribution.png")
+
+
+def plot_running_mean(directory: Path, rolls: Sequence[int]) -> None:
+    figure, axes = _chart("How the sample mean changes with more rolls", "Roll number (log scale)", "Running mean")
+    axes.plot(range(1, len(rolls) + 1), running_means(rolls), color=OBSERVED, label="Running mean")
+    axes.axhline(FAIR_MEAN, color=EXPECTED, linestyle="--", label="Fair-die mean (3.5)")
+    axes.set_xscale("log")
+    axes.set_xlim(1, len(rolls))
+    axes.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    axes.legend(loc="upper right", frameon=False)
+    _save(figure, directory, "04-running-mean.png")
