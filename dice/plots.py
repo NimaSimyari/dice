@@ -7,7 +7,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter, StrMethodFormatter
 
-from .simulation import FACES, FaceSummary
+from .simulation import FACES, FAIR_PROBABILITY, FaceSummary
 
 OBSERVED = "#126b7c"
 EXPECTED = "#994219"
@@ -47,3 +47,20 @@ def plot_counts(directory: Path, faces: Sequence[FaceSummary]) -> None:
     axes.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
     axes.legend(loc="upper right", frameon=False, ncol=2)
     _save(figure, directory, "01-face-counts.png")
+
+
+def plot_probabilities(directory: Path, faces: Sequence[FaceSummary]) -> None:
+    figure, axes = _chart("Observed probability by die face", "Die face", "Probability")
+    probabilities = [face.probability for face in faces]
+    lower_errors = [face.probability - face.interval_low for face in faces]
+    upper_errors = [face.interval_high - face.probability for face in faces]
+    axes.errorbar(
+        FACES, probabilities, yerr=(lower_errors, upper_errors), fmt="o", capsize=5,
+        color=OBSERVED, label="Observed with 95% Wilson interval",
+    )
+    axes.axhline(FAIR_PROBABILITY, color=EXPECTED, linestyle="--", label="Fair die (1/6)")
+    axes.set_xticks(FACES)
+    axes.set_xlim(0.5, 6.5)
+    axes.yaxis.set_major_formatter(PercentFormatter(1, decimals=1))
+    axes.legend(loc="lower center", bbox_to_anchor=(0.5, 1), frameon=False, ncol=2)
+    _save(figure, directory, "02-face-probabilities.png")
