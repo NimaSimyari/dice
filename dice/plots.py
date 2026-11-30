@@ -1,6 +1,7 @@
 """Render publication-ready PNG figures for the simulation."""
 
 from collections.abc import Sequence
+from itertools import accumulate
 from pathlib import Path
 
 from matplotlib.axes import Axes
@@ -62,5 +63,21 @@ def plot_probabilities(directory: Path, faces: Sequence[FaceSummary]) -> None:
     axes.set_xticks(FACES)
     axes.set_xlim(0.5, 6.5)
     axes.yaxis.set_major_formatter(PercentFormatter(1, decimals=1))
-    axes.legend(loc="lower center", bbox_to_anchor=(0.5, 1), frameon=False, ncol=2)
+    axes.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), frameon=False, ncol=2)
     _save(figure, directory, "02-face-probabilities.png")
+
+
+def plot_cumulative_distribution(directory: Path, faces: Sequence[FaceSummary]) -> None:
+    figure, axes = _chart("Cumulative distribution of die rolls", "Die face", "Probability at or below face")
+    edges = [0.5, *FACES, 6.5]
+    total_rolls = sum(face.count for face in faces)
+    observed = [count / total_rolls for count in accumulate(face.count for face in faces)]
+    expected = [face * FAIR_PROBABILITY for face in FACES]
+    axes.step(edges, [0, *observed, 1], where="post", color=OBSERVED, label="Observed")
+    axes.step(edges, [0, *expected, 1], where="post", color=EXPECTED, linestyle="--", label="Fair die")
+    axes.set_xticks(FACES)
+    axes.set_xlim(edges[0], edges[-1])
+    axes.set_ylim(-0.02, 1.04)
+    axes.yaxis.set_major_formatter(PercentFormatter(1))
+    axes.legend(loc="upper left", frameon=False)
+    _save(figure, directory, "03-cumulative-distribution.png")
