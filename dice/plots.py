@@ -54,7 +54,7 @@ def plot_counts(directory: Path, faces: Sequence[FaceSummary]) -> None:
     expected_count = faces[0].expected_count
     bars = axes.bar(FACES, counts, width=0.58, color=OBSERVED, label="Observed")
     axes.axhline(expected_count, color=EXPECTED, linestyle="--", label="Fair-die expectation")
-    axes.bar_label(bars, fmt="{:,.0f}", padding=-15, color="white")
+    axes.bar_label(bars, fmt="{:,.0f}", label_type="center", color="white", fontweight="bold")
     axes.set_xticks(FACES)
     axes.set_ylim(0, max(*counts, expected_count) * 1.24)
     axes.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
@@ -158,7 +158,10 @@ def plot_face_batch_distributions(directory: Path, batches: Sequence[Sequence[in
         )
         observed = [histograms[face][hit] / batch_count for hit in hits]
         axes.bar(hits, observed, width=0.82, color=color, label="Observed batch fraction")
-        axes.plot(hits, [expected[hit] for hit in hits], "o", markersize=4, color=INK, label="Fair-die binomial")
+        axes.plot(
+            hits, [expected[hit] for hit in hits], "o", markersize=4.5, color=INK,
+            markeredgecolor="white", markeredgewidth=0.6, label="Fair-die binomial",
+        )
         axes.set_xlim(hits.start - 0.6, hits.stop - 0.4)
         axes.set_ylim(0, y_max)
         axes.xaxis.set_major_locator(MaxNLocator(nbins=8, integer=True))
