@@ -1,11 +1,12 @@
 """Write simulation data as CSV and JSON files."""
 
 import csv
+import json
 from collections.abc import Sequence
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median, pstdev, stdev
 
-from .simulation import FACES, FAIR_PROBABILITY, FaceSummary, count_faces
+from .simulation import FACES, FAIR_MEAN, FAIR_PROBABILITY, FaceSummary, count_faces
 
 
 def write_rolls(path: Path, rolls: Sequence[int]) -> None:
@@ -44,3 +45,19 @@ def write_batches(path: Path, batches: Sequence[Sequence[int]]) -> None:
             counts = count_faces(batch)
             writer.writerow((number, first_roll, last_roll, f"{mean(batch):.6f}", *counts.values()))
             first_roll = last_roll + 1
+
+
+def write_run_summary(path: Path, rolls: Sequence[int], seed: int, batch_size: int) -> None:
+    """Export the run parameters and descriptive statistics."""
+    summary = {
+        "seed": seed,
+        "roll_count": len(rolls),
+        "batch_size": batch_size,
+        "batch_count": len(rolls) // batch_size,
+        "sample_mean": mean(rolls),
+        "sample_median": median(rolls),
+        "sample_standard_deviation": stdev(rolls),
+        "fair_die_mean": FAIR_MEAN,
+        "fair_die_standard_deviation": pstdev(FACES),
+    }
+    path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
