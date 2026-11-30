@@ -1,15 +1,26 @@
 """Render publication-ready PNG figures for the simulation."""
 
+from collections import Counter
 from collections.abc import Sequence
 from itertools import accumulate
+from math import ceil, floor, sqrt
 from pathlib import Path
 from statistics import mean
 
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.ticker import PercentFormatter, StrMethodFormatter
+from matplotlib.ticker import MaxNLocator, PercentFormatter, StrMethodFormatter
 
-from .simulation import FACES, FAIR_MEAN, FAIR_PROBABILITY, FaceSummary, running_face_probabilities, running_means
+from .simulation import (
+    FACES,
+    FAIR_MEAN,
+    FAIR_PROBABILITY,
+    FaceSummary,
+    count_faces,
+    fair_face_batch_distribution,
+    running_face_probabilities,
+    running_means,
+)
 
 OBSERVED = "#126b7c"
 EXPECTED = "#994219"
@@ -118,6 +129,39 @@ def plot_batch_means(directory: Path, batches: Sequence[Sequence[int]]) -> None:
     figure, axes = _chart(f"Distribution of means across {len(batches)} batches", f"Mean of {size} rolls", "Number of batches")
     axes.hist([mean(batch) for batch in batches], bins=14, color=OBSERVED, edgecolor="white", label="Observed")
     axes.axvline(FAIR_MEAN, color=EXPECTED, linestyle="--", label="Fair-die mean (3.5)")
+    axes.yaxis.set_major_locator(MaxNLocator(integer=True))
     axes.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
     axes.legend(loc="upper right", frameon=False)
     _save(figure, directory, "06-batch-means.png")
+
+
+def plot_face_batch_distributions(directory: Path, batches: Sequence[Sequence[int]]) -> None:
+    """Render one comparable plot per face using the same axes and binomial model."""
+    batch_size = len(batches[0])
+    batch_count = len(batches)
+    batch_counts = [count_faces(batch) for batch in batches]
+    histograms = {face: Counter(counts[face] for counts in batch_counts) for face in FACES}
+    expected = fair_face_batch_distribution(batch_size)
+    expected_mean = batch_size * FAIR_PROBABILITY
+    standard_deviation = sqrt(expected_mean * (1 - FAIR_PROBABILITY))
+    first_hit = min(min(map(min, histograms.values())), floor(expected_mean - 4 * standard_deviation))
+    last_hit = max(max(map(max, histograms.values())), ceil(expected_mean + 4 * standard_deviation))
+    hits = range(max(0, first_hit), min(batch_size, last_hit) + 1)
+    peak_observed = max(max(histogram.values()) for histogram in histograms.values()) / batch_count
+    y_max = max(peak_observed, max(expected)) * 1.28
+
+    for face, color in zip(FACES, FACE_COLORS):
+        figure, axes = _chart(
+            f"Face {face} across {batch_count} batches",
+            f"Occurrences of face {face} in {batch_size} rolls",
+            "Probability",
+        )
+        observed = [histograms[face][hit] / batch_count for hit in hits]
+        axes.bar(hits, observed, width=0.82, color=color, label="Observed batch fraction")
+        axes.plot(hits, [expected[hit] for hit in hits], "o", markersize=4, color=INK, label="Fair-die binomial")
+        axes.set_xlim(hits.start - 0.6, hits.stop - 0.4)
+        axes.set_ylim(0, y_max)
+        axes.xaxis.set_major_locator(MaxNLocator(nbins=8, integer=True))
+        axes.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+        axes.legend(loc="upper right", frameon=False, ncol=2)
+        _save(figure, directory, f"{face + 6:02d}-face-{face}-batch-distribution.png")
