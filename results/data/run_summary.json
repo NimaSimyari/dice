@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "roll_count": 10000,
+  "batch_size": 100,
+  "batch_count": 100,
+  "sample_mean": 3.5408,
+  "sample_median": 4.0,
+  "sample_standard_deviation": 1.711206645270606,
+  "fair_die_mean": 3.5,
+  "fair_die_standard_deviation": 1.707825127659933
+}
