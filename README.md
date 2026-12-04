@@ -11,6 +11,7 @@ summary tables, and distribution figures.
 Every face has a theoretical probability of 1/6 (about 16.67%) and an
 expected count of 1,666.67 in 10,000 rolls. The observed mean was **3.5408**
 and the fair-die mean is **3.5**.
+٫٫
 
 | Face | Observed count | Observed percentage | Batch distribution |
 | ---: | ---: | ---: | :--- |
