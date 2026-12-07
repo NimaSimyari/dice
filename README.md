@@ -1,4 +1,4 @@
-# Dice roll simulation
+# Dice roll simulation for general use in distribution
 
 Simulate 10,000 independent rolls of a fair six-sided die and compare the
 results with the uniform distribution. The project includes the raw rolls,
